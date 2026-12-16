@@ -29,11 +29,35 @@ marsh.style.opacity=1-lift;marsh.style.transform='scale('+(1+lift*.15)+')';
 flight.style.opacity=lift*(1-land);flight.style.transform='translate3d('+(32-64*p)+'%,'+(10-20*p)+'%,0) scale('+(1.12+.22*Math.abs(.5-p))+')';
 story.style.opacity=land;story.style.transform='translateY('+(1-land)*9+'%)';story.style.pointerEvents=p>.76?'auto':'none';story.inert=p<.76;
 }
+let target=0,velocity=0,previous=0;
+function followScroll(seconds){
+  // Critically damped motion keeps the speed continuous through reversals.
+  // Limit the pull of a large flick without changing its destination.
+  const rate=30,lead=.12;
+  while(seconds>0){
+    const dt=Math.min(seconds,1/120);
+    const gap=Math.max(-lead,Math.min(lead,target-progress));
+    const decay=Math.exp(-rate*dt);
+    const delta=(velocity-rate*gap)*dt;
+    progress+=gap*(1-decay)+delta*decay;
+    velocity=(velocity-rate*delta)*decay;
+    seconds-=dt
+  }
+  if(Math.abs(target-progress)<.0001&&Math.abs(velocity)<.003){
+    progress=target;velocity=0
+  }
+}
 function wave(t){
 raf=0;if(!visible)return;
-progress+=(target-progress)*.19;if(Math.abs(progress-target)<.0005)progress=target;
-render();
-if(t-last>32){last=t;ctx.clearRect(0,0,w,h);
+const moving=progress!==target||velocity!==0;
+if(moving){
+  // A stalled frame should not fast-forward the scene.
+  followScroll(Math.min(.025,(t-previous)/1000));
+  render()
+}
+previous=t;
+// Keep all 26 lines in sync with the bird. Throttle only the idle ripples.
+if(moving||t-last>32){last=t;ctx.clearRect(0,0,w,h);
 let p=progress,peak=Math.sin(p*Math.PI),y=h*(.977-.34*peak);
 ctx.lineWidth=.65;ctx.strokeStyle='rgba(30,94,243,'+(.38*(1-smooth(p,.63,.94)))+')';
 for(let i=0;i<26;i++){
@@ -42,15 +66,24 @@ let x=j/180,u=i/26,v=x*16+t*.00048+u*1.85;
 ctx.lineTo(w*x,y+h*(.017+.043*peak)*Math.sin(v)+h*(.022+.07*peak)*Math.cos(x*11-t*.00034-u*2)+u*h*.025)
 }ctx.stroke()}
 }
-if(progress!==target||progress<.95)raf=requestAnimationFrame(wave)
+if(progress!==target||velocity||progress<.95)raf=requestAnimationFrame(wave)
 }
-let target=0;
 function update(){
 let b=seq.getBoundingClientRect();visible=b.bottom>0&&b.top<innerHeight;
 target=Math.max(0,Math.min(1,(parseFloat(getComputedStyle(stage).top)-b.top)/(seq.offsetHeight-stage.offsetHeight)));
-if(!visible||Math.abs(target-progress)>.55){progress=target;render()}
-if(visible&&!raf)raf=requestAnimationFrame(wave)
+if(!visible){
+  if(progress!==target){progress=target;render();ctx.clearRect(0,0,w,h)}
+  velocity=0;return
 }
-function size(){let d=Math.min(devicePixelRatio,2);w=stage.clientWidth;h=stage.clientHeight;cv.width=w*d;cv.height=h*d;ctx.scale(d,d);update()}
-size();addEventListener('resize',size);addEventListener('scroll',update,{passive:true});
+if(!raf){previous=performance.now();raf=requestAnimationFrame(wave)}
+}
+function size(){
+  const d=Math.min(devicePixelRatio,2),width=stage.clientWidth,height=stage.clientHeight;
+  if(w!==width||h!==height||cv.width!==Math.floor(width*d)){
+    w=width;h=height;cv.width=w*d;cv.height=h*d;ctx.scale(d,d);last=-Infinity
+  }
+  update()
+}
+size();progress=target;render();
+addEventListener('resize',size);addEventListener('scroll',update,{passive:true});
 })();
