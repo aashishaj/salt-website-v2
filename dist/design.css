@@ -1,0 +1,32 @@
+:root{--air:clamp(60px,7.3vw,124px);--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;--press:#103a9d}
+body{font-family:"HK Grotesk",Inter,Arial,sans-serif}
+::selection{color:white;background:var(--blue)}
+.mast{border-bottom:1px solid #1e5ef315}
+.mast nav summary{display:flex;gap:9px;align-items:center}
+.mast nav summary:after{content:"";width:6px;height:6px;transform:translateY(-2px) rotate(45deg);border-right:1px solid;border-bottom:1px solid;padding:0;transition:transform .25s}
+.mast details[open] summary:after{transform:translateY(2px) rotate(225deg)}
+.mast [aria-current=page],.mast details[open] summary{color:var(--blue)}
+.flyout{width:405px;left:50%;transform:translateX(-50%);top:calc(100% + 19px);padding:10px 23px;max-height:calc(100dvh - var(--bar) - 24px);overflow:auto;background:#f5f9ff;box-shadow:0 20px 33px #0e389513}
+details[open] .flyout{animation:folio .32s ease-out}
+@keyframes folio{from{opacity:0;translate:0 -8px}}
+.flyout a{position:relative;display:flex;align-items:center;gap:20px;padding:15px 0;font:26px/1.08 var(--serif);letter-spacing:-.04em;color:var(--ink)}
+.flyout a+a{border-top:1px solid var(--rule)}
+.flyout small{font:13px/1.4 Inter,sans-serif;letter-spacing:-.018em;margin-top:5px}
+.flyout img{width:80px;object-fit:contain;flex:none;mix-blend-mode:multiply;transition:transform .5s}
+.flyout a:is(:hover,:focus-visible) img{transform:scale(1.08) rotate(-4deg)}
+.flyout a:hover{color:var(--blue)}
+footer{position:relative;padding-top:24px}
+.footerline{display:flex;align-items:center;gap:30px;font-size:14px;color:var(--ink)}
+.footerline:before{content:'';flex:1;height:32px;background:var(--blue);mask:url(/edge.svg) repeat-x center;opacity:.67}
+.footerline+.foot{padding-top:55px}
+.foot a:hover,.social a:hover{text-decoration:underline;text-underline-offset:.24em}
+.social a:after{content:" ↗";color:var(--blue);font-size:.85em}
+.foot b,.eyebrow{font:normal 12px/1.5 var(--mono);text-transform:uppercase;letter-spacing:.1em;color:var(--ink)}
+img[src^="/etch/"]{max-width:100%}
+@media(max-width:980px){
+.flyout{width:100%;transform:none;padding:5px 0;max-height:none;overflow:visible;background:none;box-shadow:none}
+.flyout a{padding:12px 0;font-size:22px;gap:16px}.flyout img{width:62px;height:44px}
+.mast nav{border-top:1px solid var(--rule);max-height:calc(100dvh - var(--bar));overscroll-behavior:contain}
+.mast nav summary{justify-content:space-between}
+.foot{font-size:14px}
+}

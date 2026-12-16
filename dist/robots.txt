@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /nium
+Disallow: /nium-alternative
+Sitemap: https://www.salt.pe/sitemap.xml
